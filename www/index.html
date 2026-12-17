@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="C#V is an extension of C# dedicated to the formal verification of C# programs.">
+    <title>C#V</title>
+    <link rel="icon" href="/images/csharpv-logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/site.css">
+    <script src="/js/site.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="/" title="C#V"><img src="/images/csharpv-logo.svg" alt="C#V main page" width="64" height="64"></a>
+    <nav class="menu" aria-label="Main menu">
+        <a href="/setup/">Setup</a>
+        <details class="submenu">
+            <summary>Nuget.org</summary>
+            <div class="submenu-items">
+                <a href="https://www.nuget.org/packages/C-Sharp-V.Verification">Verification <span data-package="C-Sharp-V.Verification">v1.2.2</span></a>
+                <a href="https://www.nuget.org/packages/C-Sharp-V.Analyzer">Analyzer <span data-package="C-Sharp-V.Analyzer">v2.2.3</span></a>
+            </div>
+        </details>
+        <a href="/criticism/">Criticism</a>
+    </nav>
+    <a class="github" href="https://github.com/C-Sharp-V" title="GitHub" aria-label="C-Sharp-V on GitHub"><svg viewBox="0 0 16 16" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+</header>
+<main class="page">
+<h1>Welcome to C#V</h1>
+<p>C-Sharp-V (C#V for short) is an extension of the C# programming language dedicated to the formal verification of C# programs. It provides a set of tools and libraries to facilitate this verification in the development process, with integration in Visual Studio and command-line extensions to .NET tools.</p>
+<p>Traditional code quality tools focus on unit testing to verify the correctness of a program at run time. C#V, on the other hand, allows developers to verify the correctness of their programs at compile time, ensuring that the program meets its specifications before it is even executed. In this context, unit tests that overlap with this verification become redundant and can be removed. What remains are unit tests that verify the part of the code that cannot be easily specified.</p>
+<h2>How does this work?</h2>
+<p>Check out the <a href="https://github.com/C-Sharp-V/Verification/blob/master/README.md">Verification</a> repository for a detailed explanation of how C#V works. For the curious who just want a quick summary, C#V boils down to the following:</p>
+<ul>
+<li>The developer writes the code normally but includes extensive documentation to describe what the code expects and what it does: requirements on arguments, guarantees on returned values, and the general state of an object. In the language of <a href="https://en.wikipedia.org/wiki/Design_by_contract">design by contract</a>, these are preconditions, postconditions and invariants. Critically, these are described in the documentation, which means the existing documentation of the .NET runtime, and 3rd-party libraries, can already participate in this process.</li>
+<li>C#V provides an analyzer that shows how the documentation is interpreted in the IDE in real time, and detects specifications that are not syntactically correct, or impossible to fulfill.</li>
+<li>At compile time, the code is converted to another language, <a href="https://dafny.org">Dafny</a>, which is a language designed for formal verification. The Dafny compiler then verifies the code against the specifications, and reports any violations as compile-time errors.</li>
+<li>These errors are translated back to the original C# code, and reported in the IDE as if they were normal compile-time errors.</li>
+</ul>
+<p>Note that C#V does not require the developer to learn Dafny, or any other formal verification language. The developer can continue to write code in C#, and only needs to write specifications in the documentation. Another significant point is that the final program is compiled from the original code: C#V does not introduce new attributes, or new generated code. It is a tool that helps the developer write better code, but does not change the code itself.</p>
+<h2>What extensive documentation?</h2>
+<p>C#V uses new documentation tags: <code>&lt;precondition&gt;</code>, <code>&lt;postcondition&gt;</code> and <code>&lt;invariant&gt;</code>. The intent of <code>&lt;precondition&gt;</code> is to replace <code>&lt;exception&gt;</code> for exceptions thrown when an argument is invalid. <code>&lt;postcondition&gt;</code> promises a result, and <code>&lt;invariant&gt;</code> specifies the object state with conditions that are true at all times.</p>
+<p>The sample code below shows what this looks like:</p>
+<pre class="code" tabindex="0"><code><span class="cd">///</span><span class="cc"> </span><span class="cd">&lt;summary&gt;</span>
+<span class="cd">///</span><span class="cc"> Computes the SHA256 hash of the given data.</span>
+<span class="cd">///</span><span class="cc"> </span><span class="cd">&lt;/summary&gt;</span>
+<span class="cd">///</span><span class="cc"> </span><span class="cd">&lt;param name="data"&gt;</span><span class="cc">The data to hash.</span><span class="cd">&lt;/param&gt;</span>
+<span class="cd">///</span><span class="cc"> </span><span class="cd">&lt;precondition cref="ArgumentNullException" condition="data is not null"&gt;</span><span class="cd">&lt;paramref name="data"/&gt;</span><span class="cc"> must not be null.</span><span class="cd">&lt;/precondition&gt;</span>
+<span class="cd">///</span><span class="cc"> </span><span class="cd">&lt;postcondition condition="result is not null"&gt;</span><span class="cc">The returned value is not null.</span><span class="cd">&lt;/postcondition&gt;</span>
+<span class="cd">///</span><span class="cc"> </span><span class="cd">&lt;postcondition condition="result.Length == 32"&gt;</span><span class="cc">The returned value has a length of 32.</span><span class="cd">&lt;/postcondition&gt;</span>
+<span class="ck">public</span> <span class="ck">static</span> <span class="ck">byte</span>[] <span class="cm">ComputeHash</span>(<span class="ck">byte</span>[] <span class="cl">data</span>)
+{
+    <span class="ck">using</span> <span class="ck">var</span> <span class="cl">sha256</span> = <span class="ct">SHA256</span>.<span class="cm">Create</span>();
+    <span class="ck">return</span> <span class="cl">sha256</span>.<span class="cm">ComputeHash</span>(<span class="cl">data</span>);
+}</code></pre>
+<p>As you can see, <code>&lt;precondition&gt;</code> replaces <code>&lt;exception&gt;</code> for argument validation. C#V can also handle <code>&lt;exception&gt;</code> tags in the .NET runtime and 3rd-party libraries, translating them seamlessly when it can recognize a pattern in the description. The example above could have used <code>&lt;exception cref=&quot;ArgumentNullException&quot;&gt;data must not be null.&lt;/exception&gt;</code> for the same result.</p>
+<h2>Demo</h2>
+<p>A <a href="https://github.com/C-Sharp-V/Demo/blob/master/README.md">solution</a> with three demo projects demonstrates verification:</p>
+<ul>
+<li>The <a href="https://github.com/C-Sharp-V/Demo/blob/master/Calendar/README.md">Calendar</a> project demonstrates the general use of verification.</li>
+<li>The <a href="https://github.com/C-Sharp-V/Demo/blob/master/Sensor/README.md">Sensor</a> project demonstrates the support of <code>double</code>.</li>
+<li>The <a href="https://github.com/C-Sharp-V/Demo/blob/master/Bank/README.md">Bank Account</a> project demonstrates unlimited-precision arithmetic.</li>
+</ul>
+<p>Each of them has an ordinary <code>Debug</code> and <code>Release</code> configuration, and the <code>Verification</code> configuration which is a copy of <code>Debug</code> with verification enabled.</p>
+<h2>New C# features</h2>
+<p>You will find <a href="https://github.com/C-Sharp-V/roslyn#cv---roslyn">the custom C#V compiler</a> useful, as it adds the following features to C# which you can use when writing contracts:</p>
+<ul>
+<li>The <code>result</code> keyword, the value returned by a method, in postconditions.</li>
+<li>The <code>implies</code> operator: <code>a implies b</code> is <code>!a || b</code> but reads better.</li>
+<li>The <code>old</code> operator, the value of an expression when the method was entered, in postconditions.</li>
+</ul>
+<h2>Any caveats?</h2>
+<p>Lots of them!</p>
+<ul>
+<li>The translation from C# to Dafny is not possible for all C# constructs. See the corresponding section in the <a href="https://github.com/C-Sharp-V/CawdTranslation/blob/master/Doc/CAWD-TranslationLibrary-Specifications.md#unsupported-feature-codes">Translation Library</a>. Fortunately, a <a href="https://github.com/C-Sharp-V/CawdScan/blob/master/README.md">tool</a> is available to check your code quickly, and to decide whether switching to C#V would work for you or not.</li>
+<li>Not all plain text parts of the documentation can be understood as preconditions (or postconditions or invariants, for that matter). This means that contracts inferred for the .NET runtime or 3rd-party libraries are weaker than one would hope, possibly too weak to make C#V worth the effort.</li>
+<li>Verifying a program formally is a resource-intensive task. It can only work for small programs. A large program would have to be structured around many self-contained, loosely connected small parts to be formally verifiable in a reasonable time. Is your program structured like this?</li>
+</ul>
+<h2>Setup</h2>
+<p>See the <a href="/setup/">Setup</a> page.</p>
+<p>This project uses the <a href="https://github.com/C-Sharp-V/.github/blob/main/LICENSE.txt">MIT License</a>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Common objections to code contracts, and the answers of C#V.">
+    <title>C#V Criticism</title>
+    <link rel="icon" href="/images/csharpv-logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/site.css">
+    <script src="/js/site.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="/" title="C#V"><img src="/images/csharpv-logo.svg" alt="C#V main page" width="64" height="64"></a>
+    <nav class="menu" aria-label="Main menu">
+        <a href="/setup/">Setup</a>
+        <details class="submenu">
+            <summary>Nuget.org</summary>
+            <div class="submenu-items">
+                <a href="https://www.nuget.org/packages/C-Sharp-V.Verification">Verification <span data-package="C-Sharp-V.Verification">v1.2.2</span></a>
+                <a href="https://www.nuget.org/packages/C-Sharp-V.Analyzer">Analyzer <span data-package="C-Sharp-V.Analyzer">v2.2.3</span></a>
+            </div>
+        </details>
+        <a href="/criticism/" aria-current="page">Criticism</a>
+    </nav>
+    <a class="github" href="https://github.com/C-Sharp-V" title="GitHub" aria-label="C-Sharp-V on GitHub"><svg viewBox="0 0 16 16" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+</header>
+<main class="page">
+<h1>Criticism Of Verification</h1>
+<p>The reasons to reject or overlook code contracts fall into a few groups: cultural, technical and historical.</p>
+<h2>1. The .NET community was burned once already</h2>
+<p>Microsoft Research tried to implement code contracts, with System.Diagnostics.Contracts, but after a few years abandoned the idea. I don't want to elaborate on the reasons they did not pursue their effort to fix the flaws it had at the time. I just want to note that now, anyone promoting code contracts must face this objection: &quot;They tried and they could not do it. What makes you think you can do better?&quot;</p>
+<p>This is a cultural obstacle. Because of the perception that this is too hard, people will not try a new approach one could offer, for fear of wasting their time. Since people are reluctant, nobody put a serious effort into actually <em>trying</em> to offer the new approach. It's a catch-22 situation that is hard to break from.</p>
+<p><strong>My answer</strong>: it just makes the bar very high before a new code contract can be accepted. It must be opt-in, unobtrusive, as simple as possible and not slow down nor break anything or (god forbid) prevent optimizations. If the new code contract elements make their appearance and people can ignore them at no cost, maybe they can become interested in actually taking advantage of them to improve their code.</p>
+<h2>2. &quot;We already have something good enough&quot;</h2>
+<p>One of the major goals of code contracts when Microsoft worked on the problem was to get rid of <code>null</code> references. However, they eventually realized (I think) that with a mechanical reading of the code, the nullable analysis that we use today, most <code>null</code> references can be eliminated. The new system is not perfect -- there are at least five different ways to insert a <code>null</code> reference in a program that nullable analysis cannot catch -- but it's good enough for the purpose of eliminating almost all of these references that plagued the code.</p>
+<p>With a major goal achieved differently, developers probably think now that code contracts are overkill.</p>
+<p><strong>My answer</strong>: there is so much more in contracts than catching <code>null</code>! In fact, I would say that null analysis eliminated only one exception (<code>NullReferenceException</code>), when we want to get rid of all of them. By this I mean all exceptions that are not used to report an error, but <em>are</em> unexpected errors. <code>SqliteException</code> for example is a means to report errors in <code>Sqlite</code>, and we don't want to eliminate that. <code>ArgumentOutOfRangeException</code>, on the other hand, is something we don't want to get anymore.</p>
+<h2>3. It's too hard to implement correctly</h2>
+<p>C# is a complicated language with lots of subtleties, and the apparent simplicity of code contract rules is deceptive. For example, deciding whether a precondition can be tested by a client before a call, when it mixes interfaces with access rights and inheritance, is hard. As a result, implementing it is a difficult task, for a comparatively small reward, and it is no surprise that the language team at Microsoft is reluctant to spend time on this.</p>
+<p><strong>My answer</strong>: In the era of artificial intelligence (AI), prototyping an idea and playing with syntax to weigh the pros and cons of a change is much easier than it used to be. So the difficulty is less in succeeding to make a bug-free implementation than to find a new syntax that developers can accept.</p>
+<p>Fortunately, in C#V the approach is to avoid the problem of new syntax completely: all contract specifications are added to the documentation instead of the code. C#V does provide a modified compiler, but it is used as a convenience and is not strictly necessary.</p>
+<h2>4. The cost of static verification</h2>
+<p>Writing specs is a lot of work. Loop invariants, frame conditions (modifies/reads), quantifiers and ghost state are skills most developers never learned.
+Proofs can be brittle. Solvers time out, and a small refactor can break a proof that passed before. Verification experiences (&quot;why can't it prove this?&quot;) are often worse than ordinary compiler errors.</p>
+<p>The worst danger, false positives (reporting an error when the code is correct), quickly trains people to ignore the tool, and real C# is hard to verify. It has aliasing, mutation, inheritance, reflection, LINQ, async, unsafe code, and a huge legacy of unannotated libraries that the verifier has to treat as black boxes.</p>
+<p><strong>My answer</strong>: using an AI makes these problems mostly go away. The AI can explain why some code does not verify, and suggest a fix. It can either write the contract from existing code, or implement a contract as specified (this is the Design by Contract approach).</p>
+<p>As for false positives, an incremental approach of fixing issues as they are reported is already what compiler providers do.</p>
+<h2>5. It is very slow</h2>
+<p>Build time matters a lot to C# developers used to fast, incremental builds. Verification is slow, sometimes exponentially slow.</p>
+<p><strong>My answer</strong>: there are already tools that are slow but are used anyway: tests that involve timeouts, mutator tools like <a href="https://stryker-mutator.io">Stryker</a>. They can be made to run faster the same way: splitting a large code base in multiple components and testing/verifying them separately. Code contract verification is not specifically slow in this regard, it's just inherently slow. Besides, keeping a cache and using fast servers are both technologies that can be used to speed it up.</p>
+<h2>6. It is an all-or-nothing effort</h2>
+<p>Once started, the process of adding contracts to code isn't fruitful until the entire code base is migrated, which means no reward until the end, and worse, the risk that one piece of code holds up the entire process because of a bug. Besides, the reward itself is not visible: the contract prevents bugs that in practice never happen.</p>
+<p><strong>My answer</strong>: it may seem so, but my experience is that each new tool used to improve code helps dig up real bugs, and C#V is a tool that proves. So using it not only is likely to help find bugs but is also likely to ensure that there are none left. To the extent, of course, that what C#V proves is in a sense limited: it is not a mathematical prover like <a href="https://lean-lang.org">Lean</a>, and it relies on code annotation.</p>
+<h2>7. Longevity</h2>
+<p>The tool has to last. A team adopting it has to trust that it will still work in five years (see section 1).</p>
+<p><strong>My answer</strong>: if the technology is viable, even if C#V stops being maintained someone will pick it up where it was left, and bring it up to date again. You can see this on GitHub, with forks of repositories that restarted, and the community switching to them. For example, <a href="https://github.com/python-pillow/Pillow">Pillow</a> is the fork that replaced PIL, the Python imaging library, when it was no longer maintained.</p>
+</main>
+</body>
+</html>

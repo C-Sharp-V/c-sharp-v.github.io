@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How to set up the C#V contract verification in a C# project.">
+    <title>C#V Setup</title>
+    <link rel="icon" href="/images/csharpv-logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/site.css">
+    <script src="/js/site.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="/" title="C#V"><img src="/images/csharpv-logo.svg" alt="C#V main page" width="64" height="64"></a>
+    <nav class="menu" aria-label="Main menu">
+        <a href="/setup/" aria-current="page">Setup</a>
+        <details class="submenu">
+            <summary>Nuget.org</summary>
+            <div class="submenu-items">
+                <a href="https://www.nuget.org/packages/C-Sharp-V.Verification">Verification <span data-package="C-Sharp-V.Verification">v1.2.2</span></a>
+                <a href="https://www.nuget.org/packages/C-Sharp-V.Analyzer">Analyzer <span data-package="C-Sharp-V.Analyzer">v2.2.3</span></a>
+            </div>
+        </details>
+        <a href="/criticism/">Criticism</a>
+    </nav>
+    <a class="github" href="https://github.com/C-Sharp-V" title="GitHub" aria-label="C-Sharp-V on GitHub"><svg viewBox="0 0 16 16" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+</header>
+<main class="page">
+<h1>C#V Setup</h1>
+<h2>Supported platforms</h2>
+<p>The C#V Verification package is supported on Windows, Linux and macOS (macOS is untested).</p>
+<p>The project platform must be <code>x64</code>. <code>AnyCPU</code> is <em>not</em> supported.</p>
+<h2>Setup</h2>
+<ol>
+<li>Install Dafny 4.11. C#V relies on Dafny for the verification step. Instructions can be found <a href="https://dafny.org/latest/Installation">here</a>, and most users can refer to the &quot;NuGet (Binary)&quot; section in that page, with the version given explicitly:</li>
+</ol>
+<pre class="code" tabindex="0"><code>dotnet tool install --global Dafny --version 4.11.0</code></pre>
+<p>The .NET tool does not include the Z3 solver that Dafny uses: as that section explains, also install <a href="https://github.com/Z3Prover/z3/releases/tag/z3-4.12.1">Z3 4.12.1</a> and add its <code>bin</code> folder to the <code>PATH</code>. Alternatively, the Windows release of Dafny, <a href="https://github.com/dafny-lang/dafny/releases/tag/v4.11.0">dafny-4.11.0-x64-windows-2022.zip</a>, includes Z3: extract it and add its <code>dafny</code> folder to the <code>PATH</code>.</p>
+<ol start="2">
+<li>Reference the package:</li>
+</ol>
+<pre class="code" tabindex="0"><code><span class="ck">&lt;</span><span class="cs">ItemGroup</span><span class="ck">&gt;</span>
+    <span class="ck">&lt;</span><span class="cs">PackageReference</span> <span class="xa">Include</span><span class="ck">=</span><span class="ck">"C-Sharp-V.Verification"</span> <span class="xa">Version</span><span class="ck">=</span><span class="ck">"1.2.2"</span> <span class="ck">/</span><span class="ck">&gt;</span>
+<span class="ck">&lt;/</span><span class="cs">ItemGroup</span><span class="ck">&gt;</span></code></pre>
+<p>The code stays unchanged: there is nothing to call in this package.</p>
+<ol start="3">
+<li>Enable the <code>GenerateDocumentationFile</code> property in your project file:</li>
+</ol>
+<pre class="code" tabindex="0"><code><span class="ck">&lt;</span><span class="cs">PropertyGroup</span><span class="ck">&gt;</span>
+    <span class="ck">&lt;</span><span class="cs">GenerateDocumentationFile</span><span class="ck">&gt;</span>true<span class="ck">&lt;/</span><span class="cs">GenerateDocumentationFile</span><span class="ck">&gt;</span>
+<span class="ck">&lt;/</span><span class="cs">PropertyGroup</span><span class="ck">&gt;</span></code></pre>
+<p>C#V relies on this property to verify the documentation tags.</p>
+<ol start="4">
+<li>Enable the verification. We recommend doing it in a dedicated configuration since it is a lengthy operation:</li>
+</ol>
+<pre class="code" tabindex="0"><code><span class="ck">&lt;</span><span class="cs">PropertyGroup</span> <span class="xa">Condition</span><span class="ck">=</span><span class="ck">"'$(Configuration)|$(Platform)'=='Verification|x64'"</span><span class="ck">&gt;</span>
+    <span class="ck">&lt;</span><span class="cs">CawdVerify</span><span class="ck">&gt;</span>true<span class="ck">&lt;/</span><span class="cs">CawdVerify</span><span class="ck">&gt;</span>
+<span class="ck">&lt;/</span><span class="cs">PropertyGroup</span><span class="ck">&gt;</span></code></pre>
+<p>(CAWD stands for Contract Analysis With Dafny.)</p>
+<p>The verification can also be enabled from the command line, with <code>-p:CawdVerify=true</code>. This works with any configuration, for example <code>dotnet build -c Release -p:CawdVerify=true</code>.</p>
+<ol start="5">
+<li>Optionally, set the options of the CAWD compiler. The defaults are shown below.</li>
+</ol>
+<pre class="code" tabindex="0"><code><span class="ck">&lt;</span><span class="cs">PropertyGroup</span><span class="ck">&gt;</span>
+    <span class="ck">&lt;</span><span class="cs">csharpv_compiler_pipe_count</span><span class="ck">&gt;</span>16<span class="ck">&lt;/</span><span class="cs">csharpv_compiler_pipe_count</span><span class="ck">&gt;</span>
+    <span class="ck">&lt;</span><span class="cs">csharpv_compiler_thread_count</span><span class="ck">&gt;</span>0<span class="ck">&lt;/</span><span class="cs">csharpv_compiler_thread_count</span><span class="ck">&gt;</span>
+    <span class="ck">&lt;</span><span class="cs">csharpv_compiler_timeout</span><span class="ck">&gt;</span>0<span class="ck">&lt;/</span><span class="cs">csharpv_compiler_timeout</span><span class="ck">&gt;</span>
+<span class="ck">&lt;/</span><span class="cs">PropertyGroup</span><span class="ck">&gt;</span></code></pre>
+<ul>
+<li>Increase the pipe count if you start many verifications at the same time. Too many simultaneous verifications can fail, but with a higher pipe count they just wait for a free pipe and continue.</li>
+<li>Increase the thread count if you run many verifications in parallel. The default is 0, which means that the number of threads is automatically set to the number of logical processors.</li>
+<li>Increase the inactivity timeout to keep the CAWD compiler running for a longer (or shorter) time after the last verification. The value is a number of seconds. A large value keeps the compiler running, serving verification requests as they come. A small value restarts the compiler every time. 0 means the default, an average time of 60 seconds.</li>
+</ul>
+</main>
+</body>
+</html>
