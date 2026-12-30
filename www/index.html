@@ -30,7 +30,7 @@
 <p>C-Sharp-V (C#V for short) is an extension of the C# programming language dedicated to the formal verification of C# programs. It provides a set of tools and libraries to facilitate this verification in the development process, with integration in Visual Studio and command-line extensions to .NET tools.</p>
 <p>Traditional code quality tools focus on unit testing to verify the correctness of a program at run time. C#V, on the other hand, allows developers to verify the correctness of their programs at compile time, ensuring that the program meets its specifications before it is even executed. In this context, unit tests that overlap with this verification become redundant and can be removed. What remains are unit tests that verify the part of the code that cannot be easily specified.</p>
 <h2>How does this work?</h2>
-<p>Check out the <a href="https://github.com/C-Sharp-V/Verification/blob/master/README.md">Verification</a> repository for a detailed explanation of how C#V works. For the curious who just want a quick summary, C#V boils down to the following:</p>
+<p>Check out the <a href="https://github.com/C-Sharp-V/Verification#readme">Verification</a> repository for a detailed explanation of how C#V works. For the curious who just want a quick summary, C#V boils down to the following:</p>
 <ul>
 <li>The developer writes the code normally but includes extensive documentation to describe what the code expects and what it does: requirements on arguments, guarantees on returned values, and the general state of an object. In the language of <a href="https://en.wikipedia.org/wiki/Design_by_contract">design by contract</a>, these are preconditions, postconditions and invariants. Critically, these are described in the documentation, which means the existing documentation of the .NET runtime, and 3rd-party libraries, can already participate in this process.</li>
 <li>C#V provides an analyzer that shows how the documentation is interpreted in the IDE in real time, and detects specifications that are not syntactically correct, or impossible to fulfill.</li>
@@ -55,7 +55,7 @@
 }</code></pre>
 <p>As you can see, <code>&lt;precondition&gt;</code> replaces <code>&lt;exception&gt;</code> for argument validation. C#V can also handle <code>&lt;exception&gt;</code> tags in the .NET runtime and 3rd-party libraries, translating them seamlessly when it can recognize a pattern in the description. The example above could have used <code>&lt;exception cref=&quot;ArgumentNullException&quot;&gt;data must not be null.&lt;/exception&gt;</code> for the same result.</p>
 <h2>Demo</h2>
-<p>A <a href="https://github.com/C-Sharp-V/Demo/blob/master/README.md">solution</a> with four demo projects demonstrates verification:</p>
+<p>A <a href="https://github.com/C-Sharp-V/Demo#readme">solution</a> with four demo projects demonstrates verification:</p>
 <ul>
 <li>The <a href="https://github.com/C-Sharp-V/Demo/blob/master/Calendar/README.md">Calendar</a> project demonstrates the general use of verification.</li>
 <li>The <a href="https://github.com/C-Sharp-V/Demo/blob/master/Sensor/README.md">Sensor</a> project demonstrates the support of <code>double</code>.</li>
@@ -73,7 +73,7 @@
 <h2>Any caveats?</h2>
 <p>Lots of them!</p>
 <ul>
-<li>The translation from C# to Dafny is not possible for all C# constructs. See the corresponding section in the <a href="https://github.com/C-Sharp-V/CawdTranslation/blob/master/Doc/CAWD-TranslationLibrary-Specifications.md#unsupported-feature-codes">Translation Library</a>. Fortunately, a <a href="https://github.com/C-Sharp-V/CawdScan/blob/master/README.md">tool</a> is available to check your code quickly, and to decide whether switching to C#V would work for you or not.</li>
+<li>The translation from C# to Dafny is not possible for all C# constructs. See the corresponding section in the <a href="https://github.com/C-Sharp-V/CawdTranslation/blob/master/Doc/CAWD-TranslationLibrary-Specifications.md#unsupported-feature-codes">Translation Library</a>. Fortunately, a <a href="https://github.com/C-Sharp-V/CawdScan#readme">tool</a> is available to check your code quickly, and to decide whether switching to C#V would work for you or not.</li>
 <li>Not all plain text parts of the documentation can be understood as preconditions (or postconditions or invariants, for that matter). This means that contracts inferred for the .NET runtime or 3rd-party libraries are weaker than one would hope, possibly too weak to make C#V worth the effort.</li>
 <li>Verifying a program formally is a resource-intensive task. It can only work for small programs. A large program would have to be structured around many self-contained, loosely connected small parts to be formally verifiable in a reasonable time. Is your program structured like this?</li>
 </ul>
