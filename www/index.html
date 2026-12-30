@@ -55,11 +55,12 @@
 }</code></pre>
 <p>As you can see, <code>&lt;precondition&gt;</code> replaces <code>&lt;exception&gt;</code> for argument validation. C#V can also handle <code>&lt;exception&gt;</code> tags in the .NET runtime and 3rd-party libraries, translating them seamlessly when it can recognize a pattern in the description. The example above could have used <code>&lt;exception cref=&quot;ArgumentNullException&quot;&gt;data must not be null.&lt;/exception&gt;</code> for the same result.</p>
 <h2>Demo</h2>
-<p>A <a href="https://github.com/C-Sharp-V/Demo/blob/master/README.md">solution</a> with three demo projects demonstrates verification:</p>
+<p>A <a href="https://github.com/C-Sharp-V/Demo/blob/master/README.md">solution</a> with four demo projects demonstrates verification:</p>
 <ul>
 <li>The <a href="https://github.com/C-Sharp-V/Demo/blob/master/Calendar/README.md">Calendar</a> project demonstrates the general use of verification.</li>
 <li>The <a href="https://github.com/C-Sharp-V/Demo/blob/master/Sensor/README.md">Sensor</a> project demonstrates the support of <code>double</code>.</li>
 <li>The <a href="https://github.com/C-Sharp-V/Demo/blob/master/Bank/README.md">Bank Account</a> project demonstrates unlimited-precision arithmetic.</li>
+<li>The <a href="https://github.com/C-Sharp-V/Demo/blob/master/Statistics/README.md">Statistics</a> project demonstrates loops, verified with loop invariants from the <a href="https://github.com/C-Sharp-V/LoopInvariant#readme">LoopInvariant</a> package.</li>
 </ul>
 <p>Each of them has an ordinary <code>Debug</code> and <code>Release</code> configuration, and the <code>Verification</code> configuration which is a copy of <code>Debug</code> with verification enabled.</p>
 <h2>New C# features</h2>
